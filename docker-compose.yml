@@ -1,0 +1,51 @@
+# Full application: MySQL -> Spring Boot backend -> Angular frontend
+# Build the backend jar first: (cd backend && mvn clean package)
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: gp-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      MYSQL_DATABASE: springdb
+      MYSQL_USER: spring
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-spring123}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [gp-network]
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -uspring -p$$MYSQL_PASSWORD -e 'select 1' springdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    image: ${DOCKER_USER:-local}/backend:${IMAGE_TAG:-1.0}
+    container_name: gp-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/springdb
+      SPRING_DATASOURCE_USERNAME: spring
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-spring123}
+    ports:
+      - "8089:8080"   # 8080 is used by Jenkins
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [gp-network]
+
+  frontend:
+    build: ./frontend
+    image: ${DOCKER_USER:-local}/frontend:${IMAGE_TAG:-1.0}
+    container_name: gp-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks: [gp-network]
+
+volumes:
+  mysql-data:
+
+networks:
+  gp-network:
+    driver: bridge

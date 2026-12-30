@@ -1,0 +1,16 @@
+# Build results and dependencies
+node_modules/
+dist/
+.angular/
+target/
+
+# Local settings and secrets
+.env
+kubeconfig*
+*.pem
+*.key
+
+# Editors
+.idea/
+.vscode/
+*.iml

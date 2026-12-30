@@ -1,0 +1,17 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # REST API: forwarded to the Spring Boot backend
+    location ~ ^/(entreprise|equipe|projet|projet-detaille)/ {
+        proxy_pass http://${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Angular routes (/entreprises, /equipes...): always answered by index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
