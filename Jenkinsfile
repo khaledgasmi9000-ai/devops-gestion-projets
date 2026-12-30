@@ -12,6 +12,8 @@ pipeline {
     }
     environment {
         IMAGE_TAG = "${BUILD_NUMBER}"
+        // On the first run of a job, parameters are not yet visible to "sh": pass the value explicitly
+        REGISTRY = "${params.REGISTRY}"
     }
     stages {
         stage('Checkout') {
