@@ -21,4 +21,6 @@ kubectl get nodes
 kubectl get pods -n kube-system
 # Self-contained kubeconfig, loaded into Jenkins as the secret file "kubeconfig" by configure_jenkins_sonar.sh
 ( umask 077; kubectl config view --minify --flatten > /tmp/kubeconfig.new )
+# Jenkins uses the fixed address of Minikube: the 127.0.0.1 port changes at every start
+sed -i "s#server: https://.*#server: https://$(minikube ip):8443#" /tmp/kubeconfig.new
 sudo install -m 600 -o jenkins -g jenkins /tmp/kubeconfig.new /tmp/kubeconfig; rm /tmp/kubeconfig.new
